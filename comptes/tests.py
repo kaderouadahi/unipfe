@@ -137,3 +137,28 @@ class ComptesTests(TestCase):
     def test_sans_connexion_redirige_vers_connexion(self):
         reponse = self.client.get(reverse('comptes'))
         self.assertRedirects(reponse, f"{reverse('connexion')}?next={reverse('comptes')}")
+
+
+class MenuTests(TestCase):
+    ENTREES = ('Mes sujets', 'Sujets à valider', 'Comptes', 'Catalogue', 'Mon profil')
+
+    def test_le_menu_change_selon_le_role(self):
+        attendu = {
+            Utilisateur.Role.ETUDIANT: {'Catalogue', 'Mon profil'},
+            Utilisateur.Role.ENSEIGNANT: {'Mes sujets', 'Catalogue', 'Mon profil'},
+            Utilisateur.Role.RESPONSABLE: {'Sujets à valider', 'Comptes', 'Catalogue', 'Mon profil'},
+        }
+        for role, presentes in attendu.items():
+            with self.subTest(role=role):
+                self.client.force_login(ComptesTests.creer(f'menu-{role}', role))
+                reponse = self.client.get(reverse('accueil'))
+                for entree in self.ENTREES:
+                    verifier = self.assertContains if entree in presentes else self.assertNotContains
+                    verifier(reponse, entree)
+                for lien in ('href="/sujets/a-valider/"', 'href="/comptes/"'):
+                    if role == Utilisateur.Role.RESPONSABLE:
+                        self.assertContains(reponse, lien)
+                    else:
+                        self.assertNotContains(reponse, lien)
+                self.assertContains(reponse, 'Se déconnecter')
+                self.assertContains(reponse, f'action="{reverse("deconnexion")}"')
