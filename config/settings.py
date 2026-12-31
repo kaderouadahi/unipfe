@@ -88,6 +88,9 @@ DATABASES = {
 
 
 AUTH_USER_MODEL = 'comptes.Utilisateur'
+LOGIN_URL = 'connexion'
+LOGIN_REDIRECT_URL = 'accueil'
+LOGOUT_REDIRECT_URL = 'connexion'
 
 
 # Password validation

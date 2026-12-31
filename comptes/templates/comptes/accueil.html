@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Accueil - UniPFE</title>
+</head>
+<body>
+    {# Page provisoire : UP-11 et UP-14 la remplaceront. #}
+    <h1>{{ user.get_full_name }}</h1>
+    <p>Rôle : {{ user.get_role_display }}</p>
+
+    <form method="post" action="{% url 'deconnexion' %}">
+        {% csrf_token %}
+        <button type="submit">Se déconnecter</button>
+    </form>
+</body>
+</html>
