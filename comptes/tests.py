@@ -47,3 +47,93 @@ class ConnexionTests(TestCase):
     def test_accueil_sans_connexion_redirige_vers_connexion(self):
         reponse = self.client.get(reverse('accueil'))
         self.assertRedirects(reponse, f"{reverse('connexion')}?next={reverse('accueil')}")
+
+
+class ComptesTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.responsable = cls.creer('responsable', Utilisateur.Role.RESPONSABLE)
+        cls.enseignant = cls.creer('karim', Utilisateur.Role.ENSEIGNANT)
+        cls.etudiant = cls.creer('amina', Utilisateur.Role.ETUDIANT)
+
+    @staticmethod
+    def creer(nom_utilisateur, role):
+        return Utilisateur.objects.create_user(
+            username=nom_utilisateur,
+            password=MOT_DE_PASSE,
+            email=f'{nom_utilisateur}@exemple.test',
+            first_name=nom_utilisateur.capitalize(),
+            last_name='Fictif',
+            role=role,
+        )
+
+    def envoyer(self, **changements):
+        donnees = {
+            'last_name': 'Exemple',
+            'first_name': 'Alice',
+            'username': 'alice.exemple',
+            'email': 'alice@exemple.test',
+            'role': 'etudiant',
+            'specialite': 'Génie logiciel',
+            'password': MOT_DE_PASSE,
+        }
+        donnees.update(changements)
+        self.client.force_login(self.responsable)
+        return self.client.post(reverse('comptes'), donnees)
+
+    def test_responsable_cree_un_compte_visible_dans_la_liste(self):
+        reponse = self.envoyer()
+        self.assertRedirects(reponse, reverse('comptes'))
+        compte = Utilisateur.objects.get(username='alice.exemple')
+        self.assertEqual(compte.get_full_name(), 'Alice Exemple')
+        self.assertEqual(compte.role, Utilisateur.Role.ETUDIANT)
+        self.assertEqual(compte.specialite, 'Génie logiciel')
+        reponse = self.client.get(reverse('comptes'))
+        self.assertContains(reponse, 'Exemple Alice')
+        self.assertContains(reponse, 'alice@exemple.test')
+
+    def test_la_personne_creee_peut_se_connecter(self):
+        self.envoyer()
+        self.client.logout()
+        reponse = self.client.post(
+            reverse('connexion'),
+            {'username': 'alice.exemple', 'password': MOT_DE_PASSE},
+            follow=True,
+        )
+        self.assertRedirects(reponse, reverse('accueil'))
+        self.assertContains(reponse, 'Alice Exemple')
+
+    def test_email_deja_utilise_est_refuse_meme_avec_des_majuscules(self):
+        for email in ('amina@exemple.test', 'Amina@Exemple.test'):
+            with self.subTest(email=email):
+                reponse = self.envoyer(email=email)
+                self.assertContains(reponse, 'Cette adresse e-mail est déjà utilisée.')
+                self.assertFalse(Utilisateur.objects.filter(username='alice.exemple').exists())
+
+    def test_nom_utilisateur_deja_utilise_est_refuse(self):
+        reponse = self.envoyer(username='amina')
+        self.assertContains(reponse, "Ce nom d'utilisateur est déjà utilisé.", html=True)
+        self.assertFalse(Utilisateur.objects.filter(email='alice@exemple.test').exists())
+
+    def test_seule_la_specialite_est_facultative(self):
+        for champ in ('last_name', 'first_name', 'username', 'email', 'role', 'password'):
+            with self.subTest(champ=champ):
+                reponse = self.envoyer(**{champ: ''})
+                self.assertFormError(reponse.context['form'], champ, 'Ce champ est obligatoire.')
+        self.assertRedirects(self.envoyer(specialite=''), reverse('comptes'))
+
+    def test_etudiant_et_enseignant_sont_refuses(self):
+        for utilisateur in (self.etudiant, self.enseignant):
+            with self.subTest(role=utilisateur.role):
+                self.client.force_login(utilisateur)
+                reponse = self.client.get(reverse('comptes'))
+                self.assertContains(reponse, 'Accès refusé', status_code=403)
+
+    def test_etudiant_ne_peut_pas_creer_un_compte(self):
+        self.client.force_login(self.etudiant)
+        reponse = self.client.post(reverse('comptes'), {'username': 'intrus'})
+        self.assertEqual(reponse.status_code, 403)
+
+    def test_sans_connexion_redirige_vers_connexion(self):
+        reponse = self.client.get(reverse('comptes'))
+        self.assertRedirects(reponse, f"{reverse('connexion')}?next={reverse('comptes')}")
