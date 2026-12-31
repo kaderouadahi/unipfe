@@ -36,8 +36,8 @@ La commande `createsuperuser` pose des questions. Répondez ainsi :
 
 | Question | Valeur à saisir |
 | --- | --- |
-| Nom d’utilisateur | votre adresse e-mail, par exemple `responsable@example.com` |
-| Adresse e-mail | la même adresse |
+| Nom d’utilisateur | un nom simple, par exemple `responsable` |
+| Adresse e-mail | votre adresse e-mail, par exemple `responsable@example.com` |
 | Prénom | votre prénom |
 | Nom | votre nom |
 | Rôle | `responsable`, en minuscules |
