@@ -5,13 +5,10 @@
     <title>Accueil - UniPFE</title>
 </head>
 <body>
-    {# Page provisoire : UP-11 et UP-14 la remplaceront. #}
+    {# Page provisoire : UP-14 la remplacera. #}
     <h1>{{ user.get_full_name }}</h1>
     <p>Rôle : {{ user.get_role_display }}</p>
 
-    <form method="post" action="{% url 'deconnexion' %}">
-        {% csrf_token %}
-        <button type="submit">Se déconnecter</button>
-    </form>
+    {% include 'comptes/menu.html' %}
 </body>
 </html>

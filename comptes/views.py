@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 
+from .decorators import role_requis
 from .forms import CompteForm
 from .models import Utilisateur
 
@@ -11,12 +11,8 @@ def accueil(request):
     return render(request, 'comptes/accueil.html')
 
 
-@login_required
+@role_requis(Utilisateur.Role.RESPONSABLE)
 def comptes(request):
-    # Contrôle provisoire : UP-11 le remplacera par la règle commune.
-    if request.user.role != Utilisateur.Role.RESPONSABLE:
-        return HttpResponseForbidden('Accès refusé')
-
     form = CompteForm(request.POST or None)
     if form.is_valid():
         form.save()
