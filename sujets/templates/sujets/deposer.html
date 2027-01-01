@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 
-{% block titre %}Déposer un sujet{% endblock %}
+{% block titre %}{% if sujet %}Modifier{% else %}Déposer{% endif %} un sujet{% endblock %}
 
 {% block classe_page %}page-etroite{% endblock %}
 
 {% block contenu %}
-    <h1>Déposer un sujet</h1>
+    <h1>{% if sujet %}Modifier{% else %}Déposer{% endif %} un sujet</h1>
     <form method="post" class="carte">
         {% csrf_token %}
         {% include 'formulaire.html' %}

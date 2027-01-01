@@ -52,3 +52,21 @@ def deposer(request):
         sujet.save()
         return redirect('mes_sujets')
     return render(request, 'sujets/deposer.html', {'form': form})
+
+
+@role_requis(Utilisateur.Role.ENSEIGNANT)
+def modifier(request, sujet_id):
+    # Un enseignant ne modifie que ses propres sujets, et pas ceux déjà validés.
+    sujet = get_object_or_404(
+        Sujet, pk=sujet_id, enseignant=request.user,
+        etat__in=[Sujet.Etat.EN_ATTENTE, Sujet.Etat.REJETE],
+    )
+    form = SujetForm(request.POST or None, instance=sujet, enseignant=request.user)
+    if form.is_valid():
+        sujet = form.save(commit=False)
+        # Un sujet corrigé repart en validation.
+        sujet.etat = Sujet.Etat.EN_ATTENTE
+        sujet.motif_rejet = ''
+        sujet.save()
+        return redirect('mes_sujets')
+    return render(request, 'sujets/deposer.html', {'form': form, 'sujet': sujet})

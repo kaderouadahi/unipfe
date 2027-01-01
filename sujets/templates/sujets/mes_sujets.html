@@ -10,7 +10,7 @@
     <div class="tableau table-responsive">
         <table class="table">
             <thead>
-                <tr><th scope="col">Titre</th><th scope="col">Déposé le</th><th scope="col">État</th></tr>
+                <tr><th scope="col">Titre</th><th scope="col">Déposé le</th><th scope="col">État</th><th scope="col">Action</th></tr>
             </thead>
             <tbody>
                 {% for sujet in sujets %}
@@ -21,9 +21,10 @@
                         </th>
                         <td>{{ sujet.date_depot|date:"d/m/Y" }}</td>
                         <td><span class="etat etat-{{ sujet.etat }}">{{ sujet.get_etat_display }}</span></td>
+                        <td>{% if sujet.etat != 'valide' %}<a href="{% url 'modifier_sujet' sujet.id %}">Modifier</a>{% endif %}</td>
                     </tr>
                 {% empty %}
-                    <tr><td colspan="3">Aucun sujet déposé.</td></tr>
+                    <tr><td colspan="4">Aucun sujet déposé.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
