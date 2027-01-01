@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titre %}{% endblock %} - UniPFE</title>
+    <link rel="stylesheet" href="{% static 'bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'theme.css' %}">
+</head>
+<body>
+    <header class="entete">
+        <a class="logo" href="{% url 'accueil' %}">Uni<span>PFE</span></a>
+        {% block menu %}{% if user.is_authenticated %}{% include 'comptes/menu.html' %}{% endif %}{% endblock %}
+    </header>
+    <main class="page {% block classe_page %}{% endblock %}">
+        {% for message in messages %}
+            <p class="message message-{{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</p>
+        {% endfor %}
+        {% block contenu %}{% endblock %}
+    </main>
+</body>
+</html>

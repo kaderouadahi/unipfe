@@ -1,17 +1,25 @@
 <nav aria-label="Menu principal">
     {# Les entrées sans lien n'ont pas encore de page : chaque ticket ajoutera son lien. #}
+    {% with page=request.resolver_match.url_name %}
     <ul>
         {% if user.role == 'enseignant' %}
-            <li><a href="{% url 'mes_sujets' %}">Mes sujets</a></li>
+            <li><a href="{% url 'mes_sujets' %}"{% if page == 'mes_sujets' or page == 'deposer_sujet' %} aria-current="page"{% endif %}>Mes sujets</a></li>
         {% elif user.role == 'responsable' %}
-            <li><a href="{% url 'sujets_a_valider' %}">Sujets à valider</a></li>
-            <li><a href="{% url 'comptes' %}">Comptes</a></li>
+            <li><a href="{% url 'sujets_a_valider' %}"{% if page == 'sujets_a_valider' %} aria-current="page"{% endif %}>Sujets à valider</a></li>
+            <li><a href="{% url 'comptes' %}"{% if page == 'comptes' %} aria-current="page"{% endif %}>Comptes</a></li>
         {% endif %}
-        <li>Catalogue</li>
-        <li><a href="{% url 'profil' %}">Mon profil</a></li>
+        <li><span>Catalogue</span></li>
+        <li><a href="{% url 'profil' %}"{% if page == 'profil' %} aria-current="page"{% endif %}>Mon profil</a></li>
     </ul>
-    <form method="post" action="{% url 'deconnexion' %}">
-        {% csrf_token %}
-        <button type="submit">Se déconnecter</button>
-    </form>
+    {% endwith %}
+    <div class="session">
+        <div class="personne">
+            <strong>{{ user.get_full_name }}</strong>
+            <span>{{ user.get_role_display }}</span>
+        </div>
+        <form method="post" action="{% url 'deconnexion' %}">
+            {% csrf_token %}
+            <button type="submit">Se déconnecter</button>
+        </form>
+    </div>
 </nav>
