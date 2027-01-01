@@ -3,6 +3,8 @@ from django.urls import reverse
 
 from comptes.models import Utilisateur
 
+from .models import Sujet
+
 ADRESSE = '/sujets/a-valider/'
 
 
@@ -31,3 +33,55 @@ class ValidationAccesTests(TestCase):
     def test_sans_connexion_redirige_vers_connexion(self):
         reponse = self.client.get(ADRESSE)
         self.assertRedirects(reponse, f"{reverse('connexion')}?next={ADRESSE}")
+
+
+class DepotTests(TestCase):
+    donnees = {
+        'titre': 'Sujet fictif',
+        'description': 'Description fictive',
+        'specialite': 'Génie logiciel',
+        'domaine': 'Développement web',
+    }
+
+    def connecter(self, role):
+        utilisateur = Utilisateur.objects.create_user(
+            username=role,
+            password='mot-de-passe-fictif',
+            email=f'{role}@exemple.test',
+            role=role,
+        )
+        self.client.force_login(utilisateur)
+        return utilisateur
+
+    def test_depot_enregistre_un_sujet_en_attente(self):
+        enseignant = self.connecter(Utilisateur.Role.ENSEIGNANT)
+        reponse = self.client.post(reverse('deposer_sujet'), self.donnees)
+        self.assertRedirects(reponse, reverse('mes_sujets'))
+        sujet = Sujet.objects.get()
+        self.assertEqual(sujet.enseignant, enseignant)
+        self.assertEqual(sujet.etat, Sujet.Etat.EN_ATTENTE)
+
+    def test_titre_obligatoire(self):
+        self.connecter(Utilisateur.Role.ENSEIGNANT)
+        self.client.post(reverse('deposer_sujet'), {**self.donnees, 'titre': ''})
+        self.assertFalse(Sujet.objects.exists())
+
+    def test_etudiant_ne_peut_pas_deposer(self):
+        self.connecter(Utilisateur.Role.ETUDIANT)
+        reponse = self.client.post(reverse('deposer_sujet'), self.donnees)
+        self.assertEqual(reponse.status_code, 403)
+        self.assertFalse(Sujet.objects.exists())
+
+    def test_domaine_d_une_autre_specialite_est_refuse(self):
+        self.connecter(Utilisateur.Role.ENSEIGNANT)
+        reponse = self.client.post(reverse('deposer_sujet'), {**self.donnees, 'domaine': 'Agriculture'})
+        self.assertContains(reponse, 'appartient pas')
+        self.assertFalse(Sujet.objects.exists())
+
+    def test_specialite_du_compte_ne_peut_pas_etre_changee(self):
+        enseignant = self.connecter(Utilisateur.Role.ENSEIGNANT)
+        enseignant.specialite = 'Chimie'
+        enseignant.save()
+        # Le navigateur envoie une autre spécialité : elle doit être ignorée.
+        self.client.post(reverse('deposer_sujet'), {**self.donnees, 'domaine': 'Agriculture'})
+        self.assertEqual(Sujet.objects.get().specialite, 'Chimie')

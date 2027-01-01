@@ -2,7 +2,7 @@
     {# Les entrées sans lien n'ont pas encore de page : chaque ticket ajoutera son lien. #}
     <ul>
         {% if user.role == 'enseignant' %}
-            <li>Mes sujets</li>
+            <li><a href="{% url 'mes_sujets' %}">Mes sujets</a></li>
         {% elif user.role == 'responsable' %}
             <li><a href="{% url 'sujets_a_valider' %}">Sujets à valider</a></li>
             <li><a href="{% url 'comptes' %}">Comptes</a></li>
