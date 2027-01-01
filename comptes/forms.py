@@ -5,7 +5,7 @@ from config.listes import SPECIALITES
 from .models import Utilisateur
 
 
-class CompteForm(forms.ModelForm):
+class ProfilForm(forms.ModelForm):
     first_name = forms.CharField(label='Prénom', max_length=150)
     last_name = forms.CharField(label='Nom', max_length=150)
     specialite = forms.ChoiceField(
@@ -13,6 +13,14 @@ class CompteForm(forms.ModelForm):
         choices=[('', 'Choisir')] + [(nom, nom) for nom in SPECIALITES],
         required=False,
     )
+
+    class Meta:
+        model = Utilisateur
+        fields = ['last_name', 'first_name', 'specialite']
+
+
+# CompteForm reprend le nom, le prénom et la spécialité de ProfilForm.
+class CompteForm(ProfilForm):
     # « new-password » évite que le navigateur propose le mot de passe du responsable.
     password = forms.CharField(
         label='Mot de passe',

@@ -7,5 +7,6 @@ urlpatterns = [
     path('', views.accueil, name='accueil'),
     path('connexion/', auth_views.LoginView.as_view(template_name='comptes/connexion.html'), name='connexion'),
     path('deconnexion/', auth_views.LogoutView.as_view(), name='deconnexion'),
+    path('profil/', views.profil, name='profil'),
     path('comptes/', views.comptes, name='comptes'),
 ]
