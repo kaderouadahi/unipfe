@@ -40,7 +40,7 @@ class DepotTests(TestCase):
         'titre': 'Sujet fictif',
         'description': 'Description fictive',
         'specialite': 'Génie logiciel',
-        'domaine': 'Web',
+        'domaine': 'Développement web',
     }
 
     def connecter(self, role):
@@ -71,3 +71,17 @@ class DepotTests(TestCase):
         reponse = self.client.post(reverse('deposer_sujet'), self.donnees)
         self.assertEqual(reponse.status_code, 403)
         self.assertFalse(Sujet.objects.exists())
+
+    def test_domaine_d_une_autre_specialite_est_refuse(self):
+        self.connecter(Utilisateur.Role.ENSEIGNANT)
+        reponse = self.client.post(reverse('deposer_sujet'), {**self.donnees, 'domaine': 'Agriculture'})
+        self.assertContains(reponse, 'appartient pas')
+        self.assertFalse(Sujet.objects.exists())
+
+    def test_specialite_du_compte_ne_peut_pas_etre_changee(self):
+        enseignant = self.connecter(Utilisateur.Role.ENSEIGNANT)
+        enseignant.specialite = 'Chimie'
+        enseignant.save()
+        # Le navigateur envoie une autre spécialité : elle doit être ignorée.
+        self.client.post(reverse('deposer_sujet'), {**self.donnees, 'domaine': 'Agriculture'})
+        self.assertEqual(Sujet.objects.get().specialite, 'Chimie')

@@ -20,7 +20,7 @@ def mes_sujets(request):
 
 @role_requis(Utilisateur.Role.ENSEIGNANT)
 def deposer(request):
-    form = SujetForm(request.POST or None)
+    form = SujetForm(request.POST or None, enseignant=request.user)
     if form.is_valid():
         sujet = form.save(commit=False)
         sujet.enseignant = request.user

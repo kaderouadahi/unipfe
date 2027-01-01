@@ -12,5 +12,21 @@
         {{ form.as_p }}
         <button type="submit">Déposer</button>
     </form>
+    <script>
+        // N'affiche que les domaines de la spécialité choisie.
+        const specialite = document.getElementById('id_specialite');
+        const domaine = document.getElementById('id_domaine');
+        function filtrerDomaines() {
+            for (const groupe of domaine.querySelectorAll('optgroup')) {
+                const actif = groupe.label === specialite.value;
+                groupe.hidden = !actif;
+                groupe.disabled = !actif;
+            }
+            const choix = domaine.selectedOptions[0];
+            if (choix && choix.parentElement.disabled) domaine.value = '';
+        }
+        specialite.addEventListener('change', filtrerDomaines);
+        filtrerDomaines();
+    </script>
 </body>
 </html>
