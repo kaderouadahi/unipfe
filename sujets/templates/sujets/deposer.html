@@ -2,15 +2,15 @@
 <html lang="fr">
 <head>
     <meta charset="utf-8">
-    <title>Déposer un sujet - UniPFE</title>
+    <title>{% if sujet %}Modifier{% else %}Déposer{% endif %} un sujet - UniPFE</title>
 </head>
 <body>
     {% include 'comptes/menu.html' %}
-    <h1>Déposer un sujet</h1>
+    <h1>{% if sujet %}Modifier{% else %}Déposer{% endif %} un sujet</h1>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Déposer</button>
+        <button type="submit">{% if sujet %}Enregistrer{% else %}Déposer{% endif %}</button>
     </form>
     <script>
         // N'affiche que les domaines de la spécialité choisie.

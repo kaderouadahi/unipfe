@@ -7,4 +7,5 @@ urlpatterns = [
     path('sujets/<int:sujet_id>/decider/', views.decider, name='decider_sujet'),
     path('sujets/mes-sujets/', views.mes_sujets, name='mes_sujets'),
     path('sujets/deposer/', views.deposer, name='deposer_sujet'),
+    path('sujets/<int:sujet_id>/modifier/', views.modifier, name='modifier_sujet'),
 ]

@@ -128,3 +128,47 @@ class DecisionTests(TestCase):
         self.client.force_login(self.enseignant)
         self.assertEqual(self.decider(decision='valider').status_code, 403)
         self.assertEqual(self.sujet.etat, Sujet.Etat.EN_ATTENTE)
+
+
+class ModificationTests(TestCase):
+    def setUp(self):
+        self.enseignant = Utilisateur.objects.create_user(
+            username='prof', password='mot-de-passe-fictif', email='prof@exemple.test',
+            role=Utilisateur.Role.ENSEIGNANT,
+        )
+        self.client.force_login(self.enseignant)
+
+    def modifier(self, etat, auteur=None):
+        sujet = Sujet.objects.create(
+            titre='Ancien titre', description='Description', specialite='Chimie',
+            domaine='Santé', etat=etat, motif_rejet='', enseignant=auteur or self.enseignant,
+        )
+        reponse = self.client.post(reverse('modifier_sujet', args=[sujet.id]), {
+            'titre': 'Nouveau titre', 'description': 'Description',
+            'specialite': 'Chimie', 'domaine': 'Santé',
+        })
+        sujet.refresh_from_db()
+        return reponse, sujet
+
+    def test_modifier_un_sujet_en_attente(self):
+        reponse, sujet = self.modifier(Sujet.Etat.EN_ATTENTE)
+        self.assertRedirects(reponse, reverse('mes_sujets'))
+        self.assertEqual(sujet.titre, 'Nouveau titre')
+
+    def test_un_sujet_rejete_repasse_en_attente(self):
+        _, sujet = self.modifier(Sujet.Etat.REJETE)
+        self.assertEqual(sujet.etat, Sujet.Etat.EN_ATTENTE)
+
+    def test_un_sujet_valide_ne_se_modifie_pas(self):
+        reponse, sujet = self.modifier(Sujet.Etat.VALIDE)
+        self.assertEqual(reponse.status_code, 404)
+        self.assertEqual(sujet.titre, 'Ancien titre')
+
+    def test_le_sujet_d_un_autre_ne_se_modifie_pas(self):
+        autre = Utilisateur.objects.create_user(
+            username='autre', password='mot-de-passe-fictif', email='autre@exemple.test',
+            role=Utilisateur.Role.ENSEIGNANT,
+        )
+        reponse, sujet = self.modifier(Sujet.Etat.EN_ATTENTE, autre)
+        self.assertEqual(reponse.status_code, 404)
+        self.assertEqual(sujet.titre, 'Ancien titre')
