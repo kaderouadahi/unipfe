@@ -1,4 +1,6 @@
-from django.shortcuts import redirect, render
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from comptes.decorators import role_requis
 from comptes.models import Utilisateur
@@ -9,7 +11,30 @@ from .models import Sujet
 
 @role_requis(Utilisateur.Role.RESPONSABLE)
 def a_valider(request):
-    return render(request, 'sujets/a_valider.html')
+    sujets = (Sujet.objects.filter(etat=Sujet.Etat.EN_ATTENTE)
+              .select_related('enseignant').order_by('date_depot'))
+    return render(request, 'sujets/a_valider.html', {'sujets': sujets})
+
+
+@role_requis(Utilisateur.Role.RESPONSABLE)
+@require_POST
+def decider(request, sujet_id):
+    # Seul un sujet encore en attente peut être validé ou rejeté.
+    sujet = get_object_or_404(Sujet, pk=sujet_id, etat=Sujet.Etat.EN_ATTENTE)
+    decision = request.POST.get('decision')
+    motif = request.POST.get('motif', '').strip()
+    if decision == 'valider':
+        sujet.etat = Sujet.Etat.VALIDE
+        sujet.save()
+        messages.success(request, f'Sujet « {sujet.titre} » validé.')
+    elif decision == 'rejeter' and motif:
+        sujet.etat = Sujet.Etat.REJETE
+        sujet.motif_rejet = motif
+        sujet.save()
+        messages.success(request, f'Sujet « {sujet.titre} » rejeté.')
+    else:
+        messages.error(request, 'Pour rejeter un sujet, écrivez le motif du rejet.')
+    return redirect('sujets_a_valider')
 
 
 @role_requis(Utilisateur.Role.ENSEIGNANT)

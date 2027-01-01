@@ -85,3 +85,46 @@ class DepotTests(TestCase):
         # Le navigateur envoie une autre spécialité : elle doit être ignorée.
         self.client.post(reverse('deposer_sujet'), {**self.donnees, 'domaine': 'Agriculture'})
         self.assertEqual(Sujet.objects.get().specialite, 'Chimie')
+
+
+class DecisionTests(TestCase):
+    def setUp(self):
+        enseignant, responsable = [
+            Utilisateur.objects.create_user(
+                username=role,
+                password='mot-de-passe-fictif',
+                email=f'{role}@exemple.test',
+                role=role,
+            )
+            for role in (Utilisateur.Role.ENSEIGNANT, Utilisateur.Role.RESPONSABLE)
+        ]
+        self.enseignant = enseignant
+        self.sujet = Sujet.objects.create(
+            titre='Sujet fictif', description='Description', specialite='Chimie',
+            domaine='Santé', enseignant=enseignant,
+        )
+        self.client.force_login(responsable)
+        self.adresse = reverse('decider_sujet', args=[self.sujet.id])
+
+    def decider(self, **donnees):
+        reponse = self.client.post(self.adresse, donnees)
+        self.sujet.refresh_from_db()
+        return reponse
+
+    def test_valider(self):
+        self.decider(decision='valider')
+        self.assertEqual(self.sujet.etat, Sujet.Etat.VALIDE)
+
+    def test_rejeter_avec_motif(self):
+        self.decider(decision='rejeter', motif='Trop vague')
+        self.assertEqual(self.sujet.etat, Sujet.Etat.REJETE)
+        self.assertEqual(self.sujet.motif_rejet, 'Trop vague')
+
+    def test_rejeter_sans_motif_est_refuse(self):
+        self.decider(decision='rejeter', motif='   ')
+        self.assertEqual(self.sujet.etat, Sujet.Etat.EN_ATTENTE)
+
+    def test_enseignant_ne_peut_pas_decider(self):
+        self.client.force_login(self.enseignant)
+        self.assertEqual(self.decider(decision='valider').status_code, 403)
+        self.assertEqual(self.sujet.etat, Sujet.Etat.EN_ATTENTE)
