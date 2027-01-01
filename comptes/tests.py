@@ -139,6 +139,63 @@ class ComptesTests(TestCase):
         self.assertRedirects(reponse, f"{reverse('connexion')}?next={reverse('comptes')}")
 
 
+class ProfilTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.amina = ComptesTests.creer('amina', Utilisateur.Role.ETUDIANT)
+        cls.karim = ComptesTests.creer('karim', Utilisateur.Role.ENSEIGNANT)
+
+    def envoyer(self, **changements):
+        donnees = {'last_name': 'Exemple', 'first_name': 'Alice', 'specialite': 'Génie logiciel'}
+        donnees.update(changements)
+        self.client.force_login(self.amina)
+        return self.client.post('/profil/', donnees, follow=True)
+
+    def test_chacun_voit_ses_propres_informations(self):
+        for utilisateur, autre in ((self.amina, self.karim), (self.karim, self.amina)):
+            with self.subTest(role=utilisateur.role):
+                self.client.force_login(utilisateur)
+                reponse = self.client.get('/profil/')
+                self.assertContains(reponse, f'value="{utilisateur.first_name}"')
+                self.assertContains(reponse, utilisateur.email)
+                self.assertContains(reponse, utilisateur.get_role_display())
+                self.assertNotContains(reponse, autre.email)
+
+    def test_une_modification_est_enregistree_et_confirmee(self):
+        reponse = self.envoyer()
+        self.assertRedirects(reponse, '/profil/')
+        self.assertContains(reponse, 'Vos modifications sont enregistrées.')
+        self.amina.refresh_from_db()
+        self.assertEqual(self.amina.get_full_name(), 'Alice Exemple')
+        self.assertEqual(self.amina.specialite, 'Génie logiciel')
+        self.karim.refresh_from_db()
+        self.assertEqual(self.karim.first_name, 'Karim')
+
+    def test_role_identifiant_et_email_ne_changent_pas_meme_envoyes_de_force(self):
+        self.envoyer(role='responsable', username='pirate', email='pirate@exemple.test')
+        self.amina.refresh_from_db()
+        self.assertEqual(self.amina.first_name, 'Alice')
+        self.assertEqual(self.amina.role, Utilisateur.Role.ETUDIANT)
+        self.assertEqual(self.amina.username, 'amina')
+        self.assertEqual(self.amina.email, 'amina@exemple.test')
+
+    def test_nom_et_prenom_sont_obligatoires(self):
+        for champ in ('last_name', 'first_name'):
+            with self.subTest(champ=champ):
+                reponse = self.envoyer(**{champ: ''})
+                self.assertFormError(reponse.context['form'], champ, 'Ce champ est obligatoire.')
+                self.assertNotContains(reponse, 'Vos modifications sont enregistrées.')
+                self.amina.refresh_from_db()
+                self.assertEqual(self.amina.get_full_name(), 'Amina Fictif')
+
+    def test_la_specialite_est_facultative(self):
+        self.assertContains(self.envoyer(specialite=''), 'Vos modifications sont enregistrées.')
+
+    def test_sans_connexion_redirige_vers_connexion(self):
+        reponse = self.client.get('/profil/')
+        self.assertRedirects(reponse, f"{reverse('connexion')}?next=/profil/")
+
+
 class MenuTests(TestCase):
     ENTREES = ('Mes sujets', 'Sujets à valider', 'Comptes', 'Catalogue', 'Mon profil')
 
@@ -160,5 +217,6 @@ class MenuTests(TestCase):
                         self.assertContains(reponse, lien)
                     else:
                         self.assertNotContains(reponse, lien)
+                self.assertContains(reponse, 'href="/profil/"')
                 self.assertContains(reponse, 'Se déconnecter')
                 self.assertContains(reponse, f'action="{reverse("deconnexion")}"')

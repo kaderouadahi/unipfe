@@ -8,7 +8,7 @@
             <li><a href="{% url 'comptes' %}">Comptes</a></li>
         {% endif %}
         <li>Catalogue</li>
-        <li>Mon profil</li>
+        <li><a href="{% url 'profil' %}">Mon profil</a></li>
     </ul>
     <form method="post" action="{% url 'deconnexion' %}">
         {% csrf_token %}
