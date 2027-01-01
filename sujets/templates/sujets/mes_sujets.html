@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Mes sujets - UniPFE</title>
+</head>
+<body>
+    {% include 'comptes/menu.html' %}
+    <h1>Mes sujets</h1>
+    <p><a href="{% url 'deposer_sujet' %}">Déposer un sujet</a></p>
+    <ul>
+        {% for sujet in sujets %}
+            <li>{{ sujet.titre }} : {{ sujet.get_etat_display }}</li>
+        {% empty %}
+            <li>Aucun sujet déposé.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
