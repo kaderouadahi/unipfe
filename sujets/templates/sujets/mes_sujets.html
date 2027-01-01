@@ -10,7 +10,7 @@
     <p><a href="{% url 'deposer_sujet' %}">Déposer un sujet</a></p>
     <ul>
         {% for sujet in sujets %}
-            <li>{{ sujet.titre }} : {{ sujet.get_etat_display }}</li>
+            <li>{{ sujet.titre }} : {{ sujet.get_etat_display }}{% if sujet.motif_rejet %} (motif : {{ sujet.motif_rejet }}){% endif %}</li>
         {% empty %}
             <li>Aucun sujet déposé.</li>
         {% endfor %}

@@ -7,6 +7,27 @@
 <body>
     {% include 'comptes/menu.html' %}
     <h1>Sujets à valider</h1>
-    {# UP-17 ajoutera la liste des sujets à valider. #}
+    {% for message in messages %}
+        <p role="alert">{{ message }}</p>
+    {% endfor %}
+
+    {% for sujet in sujets %}
+        <section>
+            <h2>{{ sujet.titre }}</h2>
+            <p>Proposé par {{ sujet.enseignant.get_full_name }}</p>
+            <p>{{ sujet.specialite }}, {{ sujet.domaine }}</p>
+            <p>{{ sujet.description|linebreaksbr }}</p>
+            <form method="post" action="{% url 'decider_sujet' sujet.id %}">
+                {% csrf_token %}
+                <label>Motif (obligatoire pour rejeter)
+                    <textarea name="motif" rows="2"></textarea>
+                </label>
+                <button type="submit" name="decision" value="valider">Valider</button>
+                <button type="submit" name="decision" value="rejeter">Rejeter</button>
+            </form>
+        </section>
+    {% empty %}
+        <p>Aucun sujet en attente.</p>
+    {% endfor %}
 </body>
 </html>
