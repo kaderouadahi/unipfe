@@ -1,33 +1,42 @@
-<!doctype html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <title>Sujets à valider - UniPFE</title>
-</head>
-<body>
-    {% include 'comptes/menu.html' %}
+{% extends 'base.html' %}
+
+{% block titre %}Sujets à valider{% endblock %}
+
+{% block classe_page %}page-etroite{% endblock %}
+
+{% block contenu %}
     <h1>Sujets à valider</h1>
-    {% for message in messages %}
-        <p role="alert">{{ message }}</p>
-    {% endfor %}
 
     {% for sujet in sujets %}
-        <section>
-            <h2>{{ sujet.titre }}</h2>
-            <p>Proposé par {{ sujet.enseignant.get_full_name }}</p>
-            <p>{{ sujet.specialite }}, {{ sujet.domaine }}</p>
-            <p>{{ sujet.description|linebreaksbr }}</p>
-            <form method="post" action="{% url 'decider_sujet' sujet.id %}">
+        <section class="carte">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <h2>{{ sujet.titre }}</h2>
+                <span class="etat etat-{{ sujet.etat }}">{{ sujet.get_etat_display }}</span>
+            </div>
+            <dl class="infos">
+                <dt>Encadrant</dt>
+                <dd>{{ sujet.enseignant.get_full_name }}</dd>
+                <dt>Spécialité</dt>
+                <dd>{{ sujet.specialite }}</dd>
+                <dt>Domaine</dt>
+                <dd>{{ sujet.domaine }}</dd>
+                <dt>Déposé le</dt>
+                <dd>{{ sujet.date_depot|date:"d/m/Y" }}</dd>
+            </dl>
+            <div>{{ sujet.description|linebreaksbr }}</div>
+            <form method="post" action="{% url 'decider_sujet' sujet.id %}" class="d-grid gap-3">
                 {% csrf_token %}
-                <label>Motif (obligatoire pour rejeter)
-                    <textarea name="motif" rows="2"></textarea>
-                </label>
-                <button type="submit" name="decision" value="valider">Valider</button>
-                <button type="submit" name="decision" value="rejeter">Rejeter</button>
+                <div class="champ">
+                    <label for="motif-{{ sujet.id }}">Motif du rejet (obligatoire pour rejeter)</label>
+                    <textarea id="motif-{{ sujet.id }}" name="motif" rows="2"></textarea>
+                </div>
+                <div class="d-flex flex-wrap gap-3">
+                    <button type="submit" class="btn btn-success" name="decision" value="valider">Valider le sujet</button>
+                    <button type="submit" class="btn btn-danger" name="decision" value="rejeter">Rejeter le sujet</button>
+                </div>
             </form>
         </section>
     {% empty %}
         <p>Aucun sujet en attente.</p>
     {% endfor %}
-</body>
-</html>
+{% endblock %}

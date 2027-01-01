@@ -1,0 +1,12 @@
+{# Champs d'un formulaire. Réutiliser : {% include 'formulaire.html' %} dans un <form> qui porte le csrf et les boutons. #}
+{{ form.non_field_errors }}
+<div class="champs">
+    {% for champ in form %}
+        <div class="champ champ-{{ champ.name }}">
+            <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+            {{ champ }}
+            {% if champ.help_text %}<div class="form-text" id="{{ champ.auto_id }}_helptext">{{ champ.help_text|safe }}</div>{% endif %}
+            {{ champ.errors }}
+        </div>
+    {% endfor %}
+</div>

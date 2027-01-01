@@ -1,31 +1,33 @@
-<!doctype html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <title>Comptes - UniPFE</title>
-</head>
-<body>
-    <h1>Créer un compte</h1>
-    <form method="post">
+{% extends 'base.html' %}
+
+{% block titre %}Comptes{% endblock %}
+
+{% block contenu %}
+    <h1>Comptes</h1>
+    {# EXEMPLE de formulaire à réutiliser : carte, formulaire.html, bouton. #}
+    <form method="post" class="carte">
+        <h2>Créer un compte</h2>
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Créer le compte</button>
+        {% include 'formulaire.html' %}
+        <div><button type="submit" class="btn btn-primary">Créer le compte</button></div>
     </form>
 
     <h2>Liste des comptes</h2>
-    <table>
-        <thead>
-            <tr><th>Nom</th><th>E-mail</th><th>Rôle</th></tr>
-        </thead>
-        <tbody>
-            {% for compte in comptes %}
-                <tr>
-                    <td>{{ compte.last_name }} {{ compte.first_name }}</td>
-                    <td>{{ compte.email }}</td>
-                    <td>{{ compte.get_role_display }}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</body>
-</html>
+    {# EXEMPLE de tableau à réutiliser : div "tableau table-responsive" autour d'un table "table". #}
+    <div class="tableau table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">Rôle</th></tr>
+            </thead>
+            <tbody>
+                {% for compte in comptes %}
+                    <tr>
+                        <td>{{ compte.last_name }} {{ compte.first_name }}</td>
+                        <td>{{ compte.email }}</td>
+                        <td>{{ compte.get_role_display }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
