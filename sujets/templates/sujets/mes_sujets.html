@@ -18,3 +18,34 @@
     </ul>
 </body>
 </html>
+{% extends 'base.html' %}
+
+{% block titre %}Mes sujets{% endblock %}
+
+{% block contenu %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <h1>Mes sujets</h1>
+        <a class="btn btn-primary" href="{% url 'deposer_sujet' %}">Déposer un sujet</a>
+    </div>
+    <div class="tableau table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th scope="col">Titre</th><th scope="col">Déposé le</th><th scope="col">État</th></tr>
+            </thead>
+            <tbody>
+                {% for sujet in sujets %}
+                    <tr>
+                        <th scope="row">
+                            {{ sujet.titre }}
+                            {% if sujet.motif_rejet %}<div class="motif">Motif du rejet : {{ sujet.motif_rejet }}</div>{% endif %}
+                        </th>
+                        <td>{{ sujet.date_depot|date:"d/m/Y" }}</td>
+                        <td><span class="etat etat-{{ sujet.etat }}">{{ sujet.get_etat_display }}</span></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">Aucun sujet déposé.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

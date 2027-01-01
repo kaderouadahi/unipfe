@@ -11,6 +11,21 @@
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit">{% if sujet %}Enregistrer{% else %}Déposer{% endif %}</button>
+{% extends 'base.html' %}
+
+{% block titre %}Déposer un sujet{% endblock %}
+
+{% block classe_page %}page-etroite{% endblock %}
+
+{% block contenu %}
+    <h1>Déposer un sujet</h1>
+    <form method="post" class="carte">
+        {% csrf_token %}
+        {% include 'formulaire.html' %}
+        <div class="d-flex flex-wrap gap-3">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a class="btn btn-outline-primary" href="{% url 'mes_sujets' %}">Annuler</a>
+        </div>
     </form>
     <script>
         // N'affiche que les domaines de la spécialité choisie.
@@ -28,5 +43,4 @@
         specialite.addEventListener('change', filtrerDomaines);
         filtrerDomaines();
     </script>
-</body>
-</html>
+{% endblock %}

@@ -1,24 +1,22 @@
-<!doctype html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <title>Mon profil - UniPFE</title>
-</head>
-<body>
-    {% include 'comptes/menu.html' %}
+{% extends 'base.html' %}
+
+{% block titre %}Mon profil{% endblock %}
+
+{% block classe_page %}page-etroite{% endblock %}
+
+{% block contenu %}
     <h1>Mon profil</h1>
-
-    {% for message in messages %}
-        <p role="status">{{ message }}</p>
-    {% endfor %}
-
-    <form method="post">
+    <form method="post" class="carte">
         {% csrf_token %}
-        {{ form.as_p }}
-        <p>Nom d'utilisateur : {{ user.username }}</p>
-        <p>E-mail : {{ user.email }}</p>
-        <p>Rôle : {{ user.get_role_display }}</p>
-        <button type="submit">Enregistrer</button>
+        {% include 'formulaire.html' %}
+        <dl class="infos">
+            <dt>Nom d'utilisateur</dt>
+            <dd>{{ user.username }}</dd>
+            <dt>E-mail</dt>
+            <dd>{{ user.email }}</dd>
+            <dt>Rôle</dt>
+            <dd>{{ user.get_role_display }}</dd>
+        </dl>
+        <div><button type="submit" class="btn btn-primary">Enregistrer</button></div>
     </form>
-</body>
-</html>
+{% endblock %}
