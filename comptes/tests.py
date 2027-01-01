@@ -220,3 +220,55 @@ class MenuTests(TestCase):
                 self.assertContains(reponse, 'href="/profil/"')
                 self.assertContains(reponse, 'Se déconnecter')
                 self.assertContains(reponse, f'action="{reverse("deconnexion")}"')
+
+
+class MiseEnPageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.personnes = {role: ComptesTests.creer(f'page-{role}', role) for role in Utilisateur.Role}
+
+    def ouvrir(self, page, role):
+        self.client.force_login(self.personnes[role])
+        return self.client.get(reverse(page))
+
+    def verifier_entete(self, reponse, status_code=200, menus=1):
+        self.assertContains(reponse, '<header', count=1, status_code=status_code)
+        self.assertContains(reponse, 'aria-label="Menu principal"', count=menus, status_code=status_code)
+        self.assertContains(reponse, 'href="/static/theme.css"', status_code=status_code)
+
+    def test_chaque_page_a_l_en_tete_et_le_menu(self):
+        tous = Utilisateur.Role
+        enseignant = [Utilisateur.Role.ENSEIGNANT]
+        responsable = [Utilisateur.Role.RESPONSABLE]
+        pages = {
+            'accueil': tous, 'profil': tous,
+            'comptes': responsable, 'sujets_a_valider': responsable,
+            'mes_sujets': enseignant, 'deposer_sujet': enseignant,
+        }
+        for page, roles in pages.items():
+            for role in roles:
+                with self.subTest(page=page, role=role):
+                    self.verifier_entete(self.ouvrir(page, role))
+
+    def test_acces_refuse_garde_l_en_tete_et_le_menu(self):
+        self.verifier_entete(self.ouvrir('comptes', Utilisateur.Role.ETUDIANT), status_code=403)
+
+    def test_connexion_a_l_en_tete_sans_menu(self):
+        self.verifier_entete(self.client.get(reverse('connexion')), menus=0)
+        self.verifier_entete(self.ouvrir('connexion', Utilisateur.Role.ETUDIANT), menus=0)
+
+    def test_l_entree_active_est_signalee(self):
+        pages = {
+            'profil': Utilisateur.Role.ETUDIANT,
+            'comptes': Utilisateur.Role.RESPONSABLE,
+            'sujets_a_valider': Utilisateur.Role.RESPONSABLE,
+            'mes_sujets': Utilisateur.Role.ENSEIGNANT,
+            'deposer_sujet': Utilisateur.Role.ENSEIGNANT,
+        }
+        for page, role in pages.items():
+            with self.subTest(page=page):
+                # Depuis « Déposer un sujet », l'entrée active reste « Mes sujets ».
+                entree = 'mes_sujets' if page == 'deposer_sujet' else page
+                reponse = self.ouvrir(page, role)
+                self.assertContains(reponse, 'aria-current="page"', count=1)
+                self.assertContains(reponse, f'href="{reverse(entree)}" aria-current="page"')
