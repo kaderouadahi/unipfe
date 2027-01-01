@@ -224,3 +224,6 @@ __marimo__/
 
 # Clé secrète Django
 secret_key.txt
+
+# Identifiants des comptes fictifs
+comptes_fictifs.txt
