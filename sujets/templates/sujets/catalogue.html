@@ -50,7 +50,7 @@
             <tbody>
                 {% for sujet in sujets %}
                     <tr>
-                        <th scope="row">{{ sujet.titre }}</th>
+                        <th scope="row"><a href="{% url 'fiche_sujet' sujet.id %}">{{ sujet.titre }}</a></th>
                         <td>{{ sujet.specialite }}</td>
                         <td>{{ sujet.domaine }}</td>
                         <td>{{ sujet.enseignant.get_full_name }}</td>

@@ -105,3 +105,12 @@ def catalogue(request):
         'domaines': valides.values_list('domaine', flat=True).order_by('domaine').distinct(),
         'encadrants': Utilisateur.objects.filter(sujet__etat=Sujet.Etat.VALIDE).order_by('last_name').distinct(),
     })
+
+
+@login_required
+def fiche(request, sujet_id):
+    sujet = (Sujet.objects.select_related('enseignant')
+            .filter(pk=sujet_id, etat=Sujet.Etat.VALIDE).first())
+    if sujet is None:
+        return render(request, 'sujets/fiche_introuvable.html', status=404)
+    return render(request, 'sujets/fiche.html', {'sujet': sujet})
