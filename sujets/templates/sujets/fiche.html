@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block titre %}{{ sujet.titre }}{% endblock %}
+
+{% block contenu %}
+    <h1>{{ sujet.titre }}</h1>
+    <dl>
+        <dt>Description</dt>
+        <dd>{{ sujet.description|linebreaksbr }}</dd>
+        <dt>Spécialité</dt>
+        <dd>{{ sujet.specialite }}</dd>
+        <dt>Domaine</dt>
+        <dd>{{ sujet.domaine }}</dd>
+        <dt>Encadrant</dt>
+        <dd>{{ sujet.enseignant.get_full_name }}</dd>
+        <dt>Date de dépôt</dt>
+        <dd>{{ sujet.date_depot|date:"d/m/Y" }}</dd>
+    </dl>
+    <a class="btn btn-outline-primary" href="{% url 'catalogue' %}">Retour au catalogue</a>
+{% endblock %}

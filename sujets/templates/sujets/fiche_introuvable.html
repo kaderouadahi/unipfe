@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block titre %}Sujet non disponible{% endblock %}
+
+{% block contenu %}
+    <h1>Sujet non disponible</h1>
+    <p>Ce sujet n’existe pas ou n’est pas encore disponible.</p>
+    <a class="btn btn-primary" href="{% url 'catalogue' %}">Retour au catalogue</a>
+{% endblock %}
