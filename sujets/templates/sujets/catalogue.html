@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block titre %}Catalogue{% endblock %}
+
+{% block contenu %}
+    <h1>Catalogue des sujets</h1>
+    <div class="tableau table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Titre</th>
+                    <th scope="col">Spécialité</th>
+                    <th scope="col">Domaine</th>
+                    <th scope="col">Encadrant</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sujet in sujets %}
+                    <tr>
+                        <th scope="row">{{ sujet.titre }}</th>
+                        <td>{{ sujet.specialite }}</td>
+                        <td>{{ sujet.domaine }}</td>
+                        <td>{{ sujet.enseignant.get_full_name }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Aucun sujet disponible pour le moment.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

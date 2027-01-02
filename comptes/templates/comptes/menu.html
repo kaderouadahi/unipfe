@@ -8,7 +8,7 @@
             <li><a href="{% url 'sujets_a_valider' %}"{% if page == 'sujets_a_valider' %} aria-current="page"{% endif %}>Sujets à valider</a></li>
             <li><a href="{% url 'comptes' %}"{% if page == 'comptes' %} aria-current="page"{% endif %}>Comptes</a></li>
         {% endif %}
-        <li><span>Catalogue</span></li>
+        <li><a href="{% url 'catalogue' %}"{% if page == 'catalogue' %} aria-current="page"{% endif %}>Catalogue</a></li>
         <li><a href="{% url 'profil' %}"{% if page == 'profil' %} aria-current="page"{% endif %}>Mon profil</a></li>
     </ul>
     {% endwith %}
