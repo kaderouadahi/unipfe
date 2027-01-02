@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -70,3 +71,9 @@ def modifier(request, sujet_id):
         sujet.save()
         return redirect('mes_sujets')
     return render(request, 'sujets/deposer.html', {'form': form, 'sujet': sujet})
+
+@login_required
+def catalogue(request):
+    sujets = (Sujet.objects.filter(etat=Sujet.Etat.VALIDE)
+            .select_related('enseignant').order_by('titre'))
+    return render(request, 'sujets/catalogue.html', {'sujets': sujets})
