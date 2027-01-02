@@ -1,3 +1,4 @@
+import unicodedata
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,7 +14,7 @@ from .models import Sujet
 @role_requis(Utilisateur.Role.RESPONSABLE)
 def a_valider(request):
     sujets = (Sujet.objects.filter(etat=Sujet.Etat.EN_ATTENTE)
-              .select_related('enseignant').order_by('date_depot'))
+            .select_related('enseignant').order_by('date_depot'))
     return render(request, 'sujets/a_valider.html', {'sujets': sujets})
 
 
@@ -72,8 +73,35 @@ def modifier(request, sujet_id):
         return redirect('mes_sujets')
     return render(request, 'sujets/deposer.html', {'form': form, 'sujet': sujet})
 
+
+def sans_accents(texte):
+    decompose = unicodedata.normalize('NFD', texte)
+    return ''.join(c for c in decompose if not unicodedata.combining(c)).casefold()
 @login_required
 def catalogue(request):
-    sujets = (Sujet.objects.filter(etat=Sujet.Etat.VALIDE)
-            .select_related('enseignant').order_by('titre'))
-    return render(request, 'sujets/catalogue.html', {'sujets': sujets})
+    valides = Sujet.objects.filter(etat=Sujet.Etat.VALIDE)
+    q = request.GET.get('q', '').strip()
+    specialite = request.GET.get('specialite', '')
+    domaine = request.GET.get('domaine', '')
+    encadrant = request.GET.get('encadrant', '')
+
+    sujets = valides.select_related('enseignant').order_by('titre')
+    if specialite:
+        sujets = sujets.filter(specialite=specialite)
+    if domaine:
+        sujets = sujets.filter(domaine=domaine)
+    if encadrant.isdigit():
+        sujets = sujets.filter(enseignant_id=encadrant)
+    if q:
+        recherche = sans_accents(q)
+        sujets = [s for s in sujets if recherche in sans_accents(s.titre)]
+    return render(request, 'sujets/catalogue.html', {
+        'sujets': sujets,
+        'q': q,
+        'specialite': specialite,
+        'domaine': domaine,
+        'encadrant': encadrant,
+        'specialites': valides.values_list('specialite', flat=True).order_by('specialite').distinct(),
+        'domaines': valides.values_list('domaine', flat=True).order_by('domaine').distinct(),
+        'encadrants': Utilisateur.objects.filter(sujet__etat=Sujet.Etat.VALIDE).order_by('last_name').distinct(),
+    })

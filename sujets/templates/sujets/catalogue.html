@@ -4,6 +4,39 @@
 
 {% block contenu %}
     <h1>Catalogue des sujets</h1>
+        <form method="get" class="row g-2 mb-3">
+        <div class="col-md-3">
+            <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher un titre" aria-label="Titre">
+        </div>
+        <div class="col-md-2">
+            <select name="specialite" class="form-select" aria-label="Spécialité">
+                <option value="">Toutes les spécialités</option>
+                {% for s in specialites %}
+                    <option value="{{ s }}" {% if s == specialite %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="domaine" class="form-select" aria-label="Domaine">
+                <option value="">Tous les domaines</option>
+                {% for d in domaines %}
+                    <option value="{{ d }}" {% if d == domaine %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="encadrant" class="form-select" aria-label="Encadrant">
+                <option value="">Tous les encadrants</option>
+                {% for e in encadrants %}
+                    <option value="{{ e.id }}" {% if e.id|stringformat:"s" == encadrant %}selected{% endif %}>{{ e.get_full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+            <a class="btn btn-outline-primary" href="{% url 'catalogue' %}">Effacer</a>
+        </div>
+    </form>
     <div class="tableau table-responsive">
         <table class="table">
             <thead>
@@ -23,7 +56,7 @@
                         <td>{{ sujet.enseignant.get_full_name }}</td>
                     </tr>
                 {% empty %}
-                    <tr><td colspan="4">Aucun sujet disponible pour le moment.</td></tr>
+                    <tr><td colspan="4">{% if q or specialite or domaine or encadrant %}Aucun sujet ne correspond à votre recherche.{% else %}Aucun sujet disponible pour le moment.{% endif %}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
